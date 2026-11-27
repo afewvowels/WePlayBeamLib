@@ -75,4 +75,33 @@ function presets.lightning()
   }
 end
 
+--- Void beam (since 0.19.0): a pitch-black core over a purple glow, barely
+--- wandering, with sparks spiraling into the tip. The black is the opaque
+--- wp-beamlib-solid sprite on a render layer above the glow, so the glow
+--- only shows as a rim.
+function presets.void()
+  return {
+    path = "wander",
+    wander = {waypoints = 4, amount = 0.25, speed = 0.35, tip = 0.05, along = 0.1},
+    piece_length = 0.5,
+    max_pieces = 28,
+    grow_speed = 1.4,
+    layers = {
+      {width = 1.0, color = {r = 0.42, g = 0.08, b = 0.75}, intensity = 0.55, sprite = "wp-beamlib-soft"},
+      {width = 0.42, color = {r = 0.85, g = 0.25, b = 1}, intensity = 0.8, sprite = "wp-beamlib-core"},
+      {width = 0.2, color = {r = 0, g = 0, b = 0}, sprite = "wp-beamlib-solid",
+       render_layer = "air-entity-info-icon"},
+    },
+    light = {intensity = 0.6, scale = 2, color = {r = 0.6, g = 0.2, b = 1}},
+    sparks = {
+      rate = 0.7, speed = 0.03, speed_jitter = 0.5, life = 70, life_jitter = 0.3,
+      streak = 3, max = 30,
+      inward = {radius = 2.5, swirl = 0.9, accel = 0.004},
+      layers = {
+        {width = 0.1, color = {r = 0.9, g = 0.45, b = 1}, intensity = 1.3, sprite = "wp-beamlib-core"},
+      },
+    },
+  }
+end
+
 return presets

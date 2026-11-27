@@ -7,7 +7,7 @@ Shared beam effects for WePlay weapons. The library has no runtime state of its 
 `info.json` of the weapon mod:
 
 ```json
-"dependencies": ["base >= 2.0", "WePlayBeamLib >= 0.17.0"]
+"dependencies": ["base >= 2.0", "WePlayBeamLib >= 0.18.0"]
 ```
 
 `control.lua`:
@@ -41,6 +41,7 @@ Beams are plain tables (numbers, entity references, render objects), so they can
 | `/beamlib-demo wander` | wandering stream only |
 | `/beamlib-demo helix` | straight core with two spiraling, depth-shaded strands |
 | `/beamlib-demo lightning` | Tesla-style jagged path, re-rolled every 6 ticks |
+| `/beamlib-demo void` | black core with a purple rim and sparks spiraling into the tip |
 | `/beamlib-demo off` | removes it |
 
 The beam goes from your shoulders to whatever you hover over when you run the command, or to a spot 10 tiles to your right.
@@ -97,7 +98,9 @@ Re-rolled paths (jagged, arcs, smooth) are stored relative to the two ends, so t
 
 ### `beamlib.presets`
 
-`proton()`, `helix()`, `lightning()` each return fresh option tables for `beam.new`. Tweak them freely.
+`proton()`, `helix()`, `lightning()`, `void()` each return fresh option tables for `beam.new`. Tweak them freely.
+
+`void()` gets its black from the opaque `wp-beamlib-solid` sprite on the `air-entity-info-icon` render layer, above the additive glow layers on `air-object`, so the glow only shows as a rim around a black core.
 
 ### `beamlib.path`: path shapes
 
@@ -145,6 +148,8 @@ All take and return arrays of `{x=, y=}`.
 
 `sparks.new(opts)`: `rate` 1.2 (sparks per tick), `speed` 0.13, `speed_jitter` 0.6, `lift` 0.08 (upward launch), `gravity` 0.009, `bounce` 0.35, `friction` 0.6, `life` 22 ticks, `life_jitter` 0.5, `streak` 3.5 (motion-blur length in ticks of travel), `min_streak` 0.1, `max` 40.
 
+**Inward sparks** (0.19.0): `inward = {radius, radius_jitter, swirl, accel, spin, kill, squash}` (defaults 3, 0.35, 0.8, 0.006, 1, 0.12, 1). Sparks are born on a ring of `radius` tiles around the point and fall into it at `speed`, speeding up by `accel` each tick and circling as they go: `swirl` is the starting sideways speed as a fraction of the fall speed, and it grows as they close in, so they whip around just before vanishing at `kill` tiles. `spin` = 1 or -1 sets the direction, and `squash` scales the ring's height on screen (e.g. 0.57 for a disk tilted 55°). No height or gravity. Positions are kept relative to the center, so they follow it when it moves; change `s.inward.radius` any time (e.g. as a vortex grows).
+
 `sparks.step(s, pos, emitting)` advances one tick and returns ribbon segments; `sparks.burst(s, pos, n)`; `sparks.clear(s)`. Sparks have a fake height: they fly up, fall with gravity and bounce on the ground, drawn as glowing streaks along their on-screen motion.
 
 ### `beamlib.ribbon`: drawing
@@ -190,11 +195,11 @@ end
 
 | Function | Does |
 |---|---|
-| `new_shape(length, opts)` | new shape: `segment_length` 1.6, `jitter` 1, `max_corners` 6, `swing` 0.3, `max_swing` 2.5, `bow` 0.35 |
-| `twitch(shape, opts)` | nudges corners (`along` 0.04 fraction, `side` 0.3 tiles) and bows (`bow` 0.1), kept within the shape's swing and bow |
+| `new_shape(length, opts)` | new shape: `segment_length` 1.6, `jitter` 1, `max_corners` 6, `swing` 0.3, `max_swing` 2.5, `bow` 0.35; `spread` 1 (higher keeps most corners near the middle, e.g. 2), `swing_scale` {min, max} (each shape rolls its own fraction of the swing) |
+| `twitch(shape, opts)` | nudges corners (`along` 0.04 fraction, `side` 0.3 tiles) and bows (`bow` 0.1), kept within the shape's swing and bow; `settle` 0 pulls corners toward the middle by that fraction each twitch |
 | `corner_points(a, b, shape)` | the corners placed between a and b |
 | `points(a, b, shape, opts)` | drawable points: `style` `"arc"` (bowed spans, sharp corners), `"smooth"` or `"straight"`; `piece_length` 1 |
-| `new_branches(length, opts)` | dead-end branches: `per_tile` 0.3, `max` 5, `length` {1, 3.5}, `angle` {0.35, 1.25} radians, `sub_chance` 0.35, `sub_scale` 0.55, `segment_length` 1.2, `swing` 0.35 |
+| `new_branches(length, opts)` | dead-end branches: `per_tile` 0.3, `max` 5, `length` {1, 3.5}, `angle` {0.35, 1.25} radians, `sub_chance` 0.35, `sub_scale` 0.55, `segment_length` 1.2, `swing` 0.35; also takes `spread` and `swing_scale` for branch shapes |
 | `new_branch(opts, depth)` | one branch (depth 1 = off another branch) |
 | `twitch_branches(branches, branch_opts, twitch_opts)` | nudges angles (`twitch_opts.angle` 0.2), lengths (±10%) and shapes; replaces one with `branch_opts.swap_chance` 0.3 |
 | `branch_paths(parent_points, branches, opts)` | point lists for every branch and sub-branch, each starting on its parent |

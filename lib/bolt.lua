@@ -49,6 +49,11 @@ local function rand_int(lo, hi, opts) return lo + math.floor(rand(opts) * (hi - 
 ---   swing = 0.3            sideways push, as a fraction of the length
 ---   max_swing = 2.5        cap on the sideways push, tiles
 ---   bow = 0.35             max bulge of each span, as a fraction of the span
+---   spread = 1             how corners spread sideways: 1 = evenly across the
+---                          whole swing; higher keeps most corners near the
+---                          middle and only a few reach the edge (2 = squared)
+---   swing_scale = nil      {min, max}: each shape rolls its own fraction of the
+---                          swing, so overlapping bolts don't share one edge
 ---   rng = math.random
 --- Returns {corners = {{t =, s =}, ...}, bows = {...}, swing =, bow =}.
 function B.new_shape(length, opts)
@@ -58,14 +63,20 @@ function B.new_shape(length, opts)
   if jitter > 0 then count = count + rand_int(-jitter, jitter, opts) end
   count = V.clamp(count, 0, opts.max_corners or 6)
   local swing = math.min(length * (opts.swing or 0.3), opts.max_swing or 2.5)
+  if opts.swing_scale then swing = swing * rand_range(opts.swing_scale, opts) end
+  local spread = opts.spread or 1
   local bow = opts.bow or 0.35
   local corners = {}
   local step = 1 / (count + 1)
   for i = 1, count do
-    corners[i] = {
-      t = step * i + (rand(opts) - 0.5) * step * 0.6,
-      s = (rand(opts) * 2 - 1) * swing,
-    }
+    local t = step * i + (rand(opts) - 0.5) * step * 0.6
+    local side
+    if spread == 1 then
+      side = (rand(opts) * 2 - 1) * swing
+    else
+      side = (rand(opts) < 0.5 and -1 or 1) * rand(opts) ^ spread * swing
+    end
+    corners[i] = {t = t, s = side}
   end
   local bows = {}
   for i = 1, count + 1 do bows[i] = (rand(opts) * 2 - 1) * bow end
@@ -77,13 +88,16 @@ end
 ---   along = 0.04   corner movement along the bolt (fraction)
 ---   side = 0.3     corner movement sideways (tiles), kept within the shape's swing
 ---   bow = 0.1      bow change (fraction), kept within the shape's bow
+---   settle = 0     pull corners toward the middle by this fraction each twitch,
+---                  so a long run of twitches keeps a centred spread
 ---   rng
 function B.twitch(shape, opts)
   opts = opts or {}
   local along, side, dbow = opts.along or 0.04, opts.side or 0.3, opts.bow or 0.1
+  local keep = 1 - (opts.settle or 0)
   for _, c in pairs(shape.corners) do
     c.t = V.clamp(c.t + (rand(opts) * 2 - 1) * along, 0.05, 0.95)
-    c.s = V.clamp(c.s + (rand(opts) * 2 - 1) * side, -shape.swing, shape.swing)
+    c.s = V.clamp(c.s * keep + (rand(opts) * 2 - 1) * side, -shape.swing, shape.swing)
   end
   table.sort(shape.corners, function(x, y) return x.t < y.t end)
   for i, b in pairs(shape.bows) do
@@ -134,7 +148,7 @@ end
 ---   sub_scale = 0.55          the smaller branch's length, as a fraction
 ---   segment_length = 1.2      average distance between corners on a branch
 ---   swing = 0.35              branch corner swing, fraction of branch length
----   bow, jitter, max_corners  as for new_shape
+---   bow, jitter, max_corners, spread, swing_scale  as for new_shape
 ---   swap_chance = 0.3         twitch_branches: chance one branch is replaced
 ---   rng
 
@@ -146,6 +160,8 @@ local function branch_shape_opts(opts)
     bow = opts.bow,
     jitter = opts.jitter,
     max_corners = opts.max_corners,
+    spread = opts.spread,
+    swing_scale = opts.swing_scale,
     rng = opts.rng,
   }
 end

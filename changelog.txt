@@ -1,4 +1,22 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.19.0
+Date: 2026-11-27
+  Features:
+    - Inward sparks: sparks.new option inward = {radius, radius_jitter, swirl, accel, spin, kill, squash}. Sparks are born on a ring around the tip and spiral into it, speeding up and whipping around just before they vanish, like matter falling into a black hole. They follow the tip when it moves, and the ring can be resized live (s.inward.radius). squash flattens the ring on screen to match a tilted disk.
+    - presets.void(): a pitch-black core over a purple glow rim, barely wandering, with inward sparks. Try /beamlib-demo void.
+  Info:
+    - Without the inward option, sparks behave exactly as in 0.18.0.
+---------------------------------------------------------------------------------------------------
+Version: 0.18.0
+Date: 2026-11-19
+  Features:
+    - bolt.new_shape option spread: higher values keep most corners near the middle of the bolt and let only a few reach the edge of the swing, so overlapping bolts don't trace one hard outline. The default (1) spreads them evenly, exactly as before.
+    - bolt.new_shape option swing_scale = {min, max}: each new shape rolls its own fraction of the swing.
+    - bolt.twitch option settle: pulls corners toward the middle a little on each twitch.
+    - Branch options pass spread and swing_scale on to branch shapes.
+  Info:
+    - With none of the new options set, bolts come out exactly the same as in 0.17.0.
+---------------------------------------------------------------------------------------------------
 Version: 0.17.0
 Date: 2026-11-16
   Features:

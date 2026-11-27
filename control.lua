@@ -5,6 +5,7 @@
 --   /beamlib-demo wander      wandering stream only
 --   /beamlib-demo helix       straight core with two spiraling strands
 --   /beamlib-demo lightning   Tesla-style jagged smooth path
+--   /beamlib-demo void        black core, purple rim, sparks spiraling into the tip
 --   /beamlib-demo off
 --
 -- The beam goes from your shoulders to whatever you're hovering over when
@@ -17,6 +18,7 @@ local MODES = {
   proton = presets.proton,
   helix = presets.helix,
   lightning = presets.lightning,
+  void = presets.void,
   wander = function()
     local o = presets.proton()
     o.helix = nil
@@ -46,7 +48,7 @@ on_tick = function(event)
 end
 
 commands.add_command("beamlib-demo",
-  "<proton|wander|helix|lightning|off> - preview a beam from you to the entity under your cursor.",
+  "<proton|wander|helix|lightning|void|off> - preview a beam from you to the entity under your cursor.",
   function(cmd)
     local player = cmd.player_index and game.get_player(cmd.player_index)
     if not player then return end
@@ -65,7 +67,7 @@ commands.add_command("beamlib-demo",
 
     local make = MODES[mode]
     if not make then
-      player.print("Unknown beam '" .. mode .. "'. Try proton, wander, helix, lightning or off.")
+      player.print("Unknown beam '" .. mode .. "'. Try proton, wander, helix, lightning, void or off.")
       sync()
       return
     end
